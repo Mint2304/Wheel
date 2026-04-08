@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<title>วงล้อสุ่มธีมเสื้อ (ล็อกหมวดได้)</title>
+<style>
+body{font-family:sans-serif;text-align:center;background:#f4f4f4}
+canvas{background:#fff;border-radius:50%;box-shadow:0 0 20px rgba(0,0,0,.2);margin-top:20px}
+button{padding:10px 25px;font-size:18px;margin:10px;cursor:pointer}
+label{font-size:18px}
+</style>
+</head>
+<body>
+
+<h2 id="title">หมุนเพื่อสุ่ม "หมวดใหญ่"</h2>
+<canvas id="wheel" width="500" height="500"></canvas><br>
+
+<label>
+<input type="checkbox" id="lockMajor">
+ล็อกหมวดใหญ่
+</label>
+<br>
+<button onclick="spin()">หมุน</button>
+
+<script>
+const data = {
+    
+"กลุ่มหน่วยงาน / ราชการ / สุขภาพ":[
+"กระทรวงสาธารณสุข / รพ.สต. / สสอ. / สสจ.","อาสาสมัครสาธารณสุขประจำหมู่บ้าน (อสม.)","เทศบาล / อบต / อบจ",
+"ชมรมผู้สูงอายุ","งานรณรงค์สุขภาพ","จิตอาสา / กู้ภัย","โรงพยาบาล / คลินิก / ห้องแล็บ","โรงพยาบาลชุมชน — รพช.",
+"โรงพยาบาลทั่วไป — รพท.","โรงพยาบาลศูนย์ — รพศ.","หลักประกันสุขภาพแห่งชาติ — สปสช.","องค์การบริหารส่วนจังหวัด — อบจ.",
+"เทศบาล — ทต. / ทม. / ทน.","องค์การบริหารส่วนตำบล — อบต.","กำนัน / ผู้ใหญ่บ้าน — กญ. / ผญบ.","สำนักงานคณะกรรมการการศึกษาขั้นพื้นฐาน — สพฐ.",
+"สำนักงานเขตพื้นที่การศึกษา — สพป. / สพม.","สำนักงานตำรวจแห่งชาติ — ตร.","กองทัพบก — ทบ.","กองทัพเรือ — ทร.","กองทัพอากาศ — ทอ.",
+"อาสากู้ภัย — กภ.","อปพร. — อาสาป้องกันภัยฝ่ายพลเรือน","กระทรวงมหาดไทย — มท.","กรมพัฒนาชุมชน — พช.","กรมส่งเสริมการปกครองท้องถิ่น — สถ.",
+"กรมป้องกันและบรรเทาสาธารณภัย — ปภ.","การไฟฟ้าส่วนภูมิภาค — PEA","การประปาส่วนภูมิภาค — PWA"
+],
+"โรงเรียน/การศึกษา":[
+"กีฬาสี","ทัศนศึกษา","รับน้อง/ปัจฉิม",
+"สภานักเรียน","ลูกเสือ/เนตรนารี","ชมรมต่าง ๆ","ครู / บุคลากร","ห้องเรียน เปลี่ยนชื่อ / เลขห้องได้ (ม.3/6, ป.6/3)","โรงเรียน — รร.",
+"วิทยาลัย — วท.","มหาวิทยาลัย — ม."
+],
+"กีฬา":[
+"ฟุตบอล/ฟุตซอล","วอลเลย์บอล","วิ่งมาราธอน",
+"จักรยาน","E-sport","เสื้อทีม/แก๊ง"
+],
+"อาชีพ":[
+"ร้านกาแฟ/คาเฟ่","ร้านอาหาร","ช่าง/ผู้รับเหมา",
+"ไรเดอร์","แม่ค้าออนไลน์","เกษตรกร"
+],
+"ครอบครัว/ทริป":[
+"เสื้อครอบครัว","ทริปทะเล","ทริปภูเขา",
+"แคมป์ปิ้ง","แก๊งเพื่อน","baby shower"
+],
+"สายมู/ความเชื่อ":[
+"พญานาค","มังกร","ยันต์/ลายไทย",
+"สีมงคลวันเกิด","เสริมดวงการเงิน","คำคมสายมู"
+],
+"วัยรุ่น/มีม":[
+"คำคมกวน ๆ","มีม TikTok","สแลงวัยรุ่น",
+"การ์ตูนกวน ๆ","ภาษาแชท","ลายเท่ ๆ"
+],
+"ผู้สูงอายุ":[
+"ชมรมลีลาศ","รำไทย","ทัวร์ผู้สูงวัย","สุขภาพดีวัยเกษียณ","จิตอาสา"
+],
+"ตลาดเฉพาะ":[
+"แม่บ้านโรงเรียน","ทีมตลาดนัด","ร้านเสริมสวย",
+"ช่างผม/เล็บ","คลินิกความงาม"
+]
+};
+
+let currentMajor = null;
+let currentList = Object.keys(data);
+let startAngle = 0;
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const radius = 250;
+
+function drawWheel(list){
+    const arc = Math.PI*2/list.length;
+    for(let i=0;i<list.length;i++){
+        const angle = startAngle + i*arc;
+        ctx.beginPath();
+        ctx.fillStyle = i%2 ? "#C1E1FF" : "#FFD9B3";
+        ctx.moveTo(radius,radius);
+        ctx.arc(radius,radius,radius,angle,angle+arc);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(radius,radius);
+        ctx.rotate(angle+arc/2);
+        ctx.textAlign="right";
+        ctx.fillStyle="#333";
+        ctx.font="14px sans-serif";
+        ctx.fillText(list[i],radius-10,5);
+        ctx.restore();
+    }
+}
+
+function spin(){
+    const lock = document.getElementById("lockMajor").checked;
+
+    if(lock && currentMajor){
+        currentList = data[currentMajor];
+        document.getElementById("title").innerText =
+        "หมวด: "+currentMajor+" → สุ่มหัวข้อย่อย";
+    }else{
+        currentMajor = null;
+        currentList = Object.keys(data);
+        document.getElementById("title").innerText =
+        'หมุนเพื่อสุ่ม "หมวดใหญ่"';
+    }
+
+    const arc = Math.PI*2/currentList.length;
+    const spinAngle = Math.random()*2000+2000;
+    let angle = 0;
+
+    const interval = setInterval(()=>{
+        angle+=20;
+        startAngle = angle*Math.PI/180;
+        ctx.clearRect(0,0,500,500);
+        drawWheel(currentList);
+
+        if(angle>=spinAngle){
+            clearInterval(interval);
+            const degrees = startAngle*180/Math.PI+90;
+            const arcd = arc*180/Math.PI;
+            const index = Math.floor((360-degrees%360)/arcd);
+            const result = currentList[index];
+
+            if(!lock || !currentMajor){
+                currentMajor = result;
+                alert("หมวดใหญ่: "+result+"\nติ๊กล็อก แล้วหมุนต่อเพื่อสุ่มหัวข้อย่อย");
+            }else{
+                alert("หัวข้อย่อย: "+result);
+            }
+        }
+    },20);
+}
+
+drawWheel(currentList);
+</script>
+
+</body>
+</html>
